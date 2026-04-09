@@ -1,0 +1,43 @@
+from adafruit_servokit import ServoKit
+import time
+
+# PCA9685 setup
+kit = ServoKit(channels=16)
+kit.frequency = 333  # SV12-12 recommended frequency
+
+# Servo channels
+servo0 = 0
+servo1 = 1
+
+# Set pulse width ranges for SV12-12 servos
+min_pulse = 800   # microseconds, fully one way
+max_pulse = 2200  # microseconds, fully the other way
+kit.servo[servo0].set_pulse_width_range(min_pulse, max_pulse)
+kit.servo[servo1].set_pulse_width_range(min_pulse, max_pulse)
+
+# Sweep parameters
+min_angle = 0
+max_angle = 140
+step = 2
+delay = 0.03  # adjust for speed/current
+
+print("Starting continuous sweep on both servos... Press Ctrl+C to stop.")
+
+try:
+    while True:
+        # Sweep up
+        for angle in range(min_angle, max_angle + 1, step):
+            kit.servo[servo0].angle = angle
+            kit.servo[servo1].angle = angle
+            time.sleep(delay)
+        # Sweep down
+        for angle in range(max_angle, min_angle - 1, -step):
+            kit.servo[servo0].angle = angle
+            kit.servo[servo1].angle = angle
+            time.sleep(delay)
+
+except KeyboardInterrupt:
+    # Release both servos
+    kit.servo[servo0].angle = None
+    kit.servo[servo1].angle = None
+    print("\nSweep stopped, servos released.")
